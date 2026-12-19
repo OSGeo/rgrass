@@ -51,9 +51,10 @@ define the \code{DEFAULT_WIND} of the temporary location.}
 \item{gisDbase}{if missing, \code{tempdir()} will be used; GRASS GISDBASE
 directory for the working session.}
 
-\item{addon_base}{if missing, assumed to be "$HOME/.grass7/addons" on
-Unix-like platforms, on MS Windows "\\%APPDATA\\%\GRASS7\addons",
-and checked for existence.}
+\item{addon_base}{if missing, assumed to be "$HOME/.grassN/addons" on
+Linux and other Unix-like platforms, "$HOME/Library/GRASS/N.M/Addons" on
+macOS, and "\\%APPDATA\\%\GRASSN\addons" on MS Windows, where N.M is the
+GRASS version; checked for existence.}
 
 \item{location}{if missing, \code{basename(tempfile())} will be used; GRASS
 location directory for the working session.}
@@ -96,22 +97,21 @@ modules  on R objects without the need to define and populate a location. The
 function initializes environment variables used by GRASS, the .gisrc used by
 GRASS for further environment variables, and a temporary location.
 
-On Windows, if OSGeo4W GRASS is being used, the R session must be started in
-the OSGeo4W shell. If not, the non-standard placing of files and of
-environment variables confuses the function. If \code{toupper(gisBase)}
-contains "OSGEO4W64/APPS/GRASS" or "OSGEO4W/APPS/GRASS" (and
-after converting "\\" to "/"), but the environment variable
-\code{OSGEO4W_ROOT} is not defined, \code{initGRASS()} will exit with an
-error before confusion leads to further errors. For further details, see
+On Windows, GRASS installed with OSGeo4W or with the QGIS standalone
+installer can be used from any R session, such as R in RStudio; R does not
+need to be started from the OSGeo4W shell. If \code{gisBase} is in such an
+installation (\verb{<root>/apps/grass/grassXY}, with \verb{<root>/bin/o4w_env.bat})
+and the environment variable \code{OSGEO4W_ROOT} is not set, \code{initGRASS()} runs
+\code{o4w_env.bat} and the GRASS \code{etc/env.bat}, as the OSGeo4W shell and the
+GRASS start-up batch file do, and copies the resulting environment
+variables into the R session. \code{PATH} is not replaced: the directories inside
+the installation are put in front of the existing entries. These variables
+include \code{PROJ_DATA}, which may affect other packages that use PROJ, such as
+\pkg{sf} and \pkg{terra}, in the same R session. If \code{OSGEO4W_ROOT} is
+already set, for example because R was started from the OSGeo4W shell, the
+environment is used as it is. For background, see
 \url{https://github.com/osgeo/rgrass/issues/16} and
-\url{https://github.com/osgeo/rgrass/issues/16}.
-
-The same restriction applies to use of GRASS with QGIS Windows standalone
-installations, which may be used with \code{initGRASS} only if the R session
-is started from the OSGeo4W shell shipped as part of the standalone installer
-(see \url{https://github.com/osgeo/rgrass/issues/87}). The function will
-exit with an error if R was not started from the QGIS OSGeo4W shell before
-confusion leads to further errors.
+\url{https://github.com/osgeo/rgrass/issues/87}.
 
 The locking functions are used internally, but are exposed for experienced
 R/GRASS scripters needing to use the GRASS module "g.mapset" through

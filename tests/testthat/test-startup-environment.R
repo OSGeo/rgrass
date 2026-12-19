@@ -318,15 +318,166 @@ test_that("setup_runtime_env_windows detects bundled Python", {
   )
 })
 
-test_that("setup_runtime_env_windows rejects OSGeo4W paths outside its shell", {
+test_that("setup_runtime_env_windows rejects an OSGeo4W path without o4w_env.bat", {
   withr::local_envvar(OSGEO4W_ROOT = NA)
 
   expect_error(
     setup_runtime_env_windows(
-      gisBase = "C:/OSGeo4W/apps/grass",
+      gisBase = "C:/OSGeo4W/apps/grass/grass85",
       addon_base = tempfile("missing-grass-addons-"),
-      gv = list(major = "8", major_minor = "8.4")
+      gv = list(major = "8", major_minor = "8.5")
     ),
-    "start R in the OSGeo4W shell"
+    "o4w_env.bat was not found"
+  )
+})
+
+# Creates <root>/apps/grass/grass85 and <root>/bin/o4w_env.bat.
+local_osgeo4w_tree <- function(env = parent.frame()) {
+  root <- tempfile("OSGeo4W-")
+  gisBase <- file.path(root, "apps", "grass", "grass85")
+  dir.create(gisBase, recursive = TRUE)
+  dir.create(file.path(root, "bin"))
+  file.create(file.path(root, "bin", "o4w_env.bat"))
+  withr::defer(unlink(root, recursive = TRUE), envir = env)
+  list(root = root, gisBase = gisBase)
+}
+
+test_that("find_osgeo4w_root finds the root of an OSGeo4W layout", {
+  tree <- local_osgeo4w_tree()
+
+  expect_identical(find_osgeo4w_root(tree$gisBase), tree$root)
+})
+
+test_that("find_osgeo4w_root requires o4w_env.bat", {
+  tree <- local_osgeo4w_tree()
+  unlink(file.path(tree$root, "bin", "o4w_env.bat"))
+
+  expect_identical(find_osgeo4w_root(tree$gisBase), "")
+})
+
+test_that("find_osgeo4w_root rejects other layouts", {
+  expect_identical(find_osgeo4w_root("/usr/lib/grass85"), "")
+})
+
+test_that("parse_set_output splits at the first equals sign", {
+  lines <- c(
+    "OSGEO4W_ROOT=C:\\OSGEO~1",
+    "ODD=a=b",
+    "not a variable",
+    "=C:=C:\\"
+  )
+
+  expect_identical(
+    parse_set_output(lines),
+    c(OSGEO4W_ROOT = "C:\\OSGEO~1", ODD = "a=b")
+  )
+})
+
+test_that("changed_set_output keeps new and changed variables", {
+  before <- c("Path=C:\\Windows", "USERPROFILE=C:\\Users\\me", "OLD=1")
+  after <- c(
+    "PATH=C:\\OSGEO~1\\bin;C:\\Windows",
+    "USERPROFILE=C:\\Users\\me",
+    "OLD=1",
+    "PROJ_DATA=C:\\OSGEO~1\\share\\proj"
+  )
+
+  expect_identical(
+    changed_set_output(before, after),
+    c(
+      PATH = "C:\\OSGEO~1\\bin;C:\\Windows",
+      PROJ_DATA = "C:\\OSGEO~1\\share\\proj"
+    )
+  )
+})
+
+test_that("apply_osgeo4w_env sets variables and prepends OSGeo4W PATH entries", {
+  # Paths without a drive letter keep this test independent of the platform's
+  # PATH separator, which is ":" outside Windows. The OSGeo4W PATH comes from
+  # cmd.exe, so it always uses ";".
+  existing_path <- paste(
+    c("\\R\\bin", "\\Windows\\system32"),
+    collapse = .Platform$path.sep
+  )
+  withr::local_envvar(
+    OSGEO4W_ROOT = NA,
+    PROJ_DATA = NA,
+    PYTHONHOME = NA,
+    GISBASE = "unchanged",
+    R_USER = "unchanged",
+    PATH = existing_path
+  )
+  osgeo4w_env <- c(
+    OSGEO4W_ROOT = "\\OSGEO~1",
+    PROJ_DATA = "\\OSGEO~1\\share\\proj",
+    PYTHONHOME = "\\OSGEO~1\\apps\\Python312",
+    GISBASE = "\\OSGEO~1\\apps\\grass\\grass85",
+    R_USER = "\\Users\\me\\Documents\\",
+    Path = paste(
+      "\\OSGEO~1\\apps\\Python312\\Scripts",
+      "\\OSGEO~1\\bin",
+      "\\Windows\\system32",
+      "\\OSGEO~10\\bin",
+      "\\Program Files\\RStudio\\bin",
+      sep = ";"
+    )
+  )
+
+  expect_identical(apply_osgeo4w_env(osgeo4w_env), invisible("\\OSGEO~1"))
+
+  expect_identical(Sys.getenv("OSGEO4W_ROOT"), "\\OSGEO~1")
+  expect_identical(Sys.getenv("PROJ_DATA"), "\\OSGEO~1\\share\\proj")
+  expect_identical(Sys.getenv("PYTHONHOME"), "\\OSGEO~1\\apps\\Python312")
+  expect_identical(Sys.getenv("GISBASE"), "unchanged")
+  expect_identical(Sys.getenv("R_USER"), "unchanged")
+
+  # Only entries inside the OSGeo4W root are added, in their original order,
+  # before the existing PATH. A sibling directory whose name starts with the
+  # root's name is not inside the root.
+  expect_identical(
+    Sys.getenv("PATH"),
+    paste(
+      c("\\OSGEO~1\\apps\\Python312\\Scripts", "\\OSGEO~1\\bin", existing_path),
+      collapse = .Platform$path.sep
+    )
+  )
+})
+
+test_that("setup_runtime_env_windows sets up OSGeo4W outside its shell", {
+  tree <- local_osgeo4w_tree()
+  withr::local_envvar(
+    OSGEO4W_ROOT = NA,
+    PROJ_DATA = NA,
+    PYTHONHOME = NA,
+    GRASS_PROJSHARE = NA,
+    PYTHONPATH = NA,
+    PATH = "/usr/bin"
+  )
+  local_mocked_bindings(
+    read_osgeo4w_env = function(osgeo4w_root, gisBase) {
+      c(
+        OSGEO4W_ROOT = osgeo4w_root,
+        PROJ_DATA = file.path(osgeo4w_root, "share", "proj"),
+        PYTHONHOME = file.path(osgeo4w_root, "apps", "Python312")
+      )
+    }
+  )
+
+  expect_identical(
+    setup_runtime_env_windows(
+      gisBase = tree$gisBase,
+      addon_base = tempfile("missing-grass-addons-"),
+      gv = list(major = "8", major_minor = "8.5")
+    ),
+    tree$root
+  )
+  expect_identical(Sys.getenv("OSGEO4W_ROOT"), tree$root)
+  expect_identical(
+    Sys.getenv("GRASS_PROJSHARE"),
+    file.path(tree$root, "share", "proj")
+  )
+  expect_identical(
+    Sys.getenv("PYTHONHOME"),
+    file.path(tree$root, "apps", "Python312")
   )
 })
