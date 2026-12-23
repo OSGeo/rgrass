@@ -1,7 +1,3 @@
-# **rgrass** development version
-
-- `initGRASS()` sets the GRASS resource directory variables (`GRASS_ETCDIR`, `GRASS_COLORSDIR` and others) with `grass.app.runtime.RuntimePaths` when the installation has it. GRASS 8.6 (the current development version) stops with "Incomplete GRASS session" when they are missing.
-
 # **rgrass** version 0.5-3 (2025-07-09)
 
 - allow tests to run (or fail gracefully) when internet resources are not available for downloading the GRASS example database
