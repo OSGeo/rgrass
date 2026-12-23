@@ -330,3 +330,74 @@ test_that("setup_runtime_env_windows rejects OSGeo4W paths outside its shell", {
     "start R in the OSGeo4W shell"
   )
 })
+
+test_that("set_grass_resource_dirs skips GRASS without RuntimePaths", {
+  gisBase <- tempfile("grass-installation-")
+  dir.create(gisBase)
+  withr::defer(unlink(gisBase, recursive = TRUE))
+
+  expect_identical(set_grass_resource_dirs(gisBase), invisible(character()))
+})
+
+# Creates a GRASS installation whose grass.app.runtime module has a stand-in
+# RuntimePaths class, and points PYTHONPATH and GRASS_PYTHON at it.
+local_fake_runtime_paths <- function(class_body, env = parent.frame()) {
+  python <- Sys.which(c("python3", "python"))
+  python <- python[nzchar(python)][1]
+  if (is.na(python)) {
+    testthat::skip("Python is not available")
+  }
+
+  gisBase <- tempfile("grass-installation-")
+  app_dir <- file.path(gisBase, "etc", "python", "grass", "app")
+  dir.create(app_dir, recursive = TRUE)
+  file.create(file.path(dirname(app_dir), "__init__.py"))
+  file.create(file.path(app_dir, "__init__.py"))
+  writeLines(
+    c("class RuntimePaths:", paste0("    ", class_body)),
+    file.path(app_dir, "runtime.py")
+  )
+  withr::defer(unlink(gisBase, recursive = TRUE), envir = env)
+  withr::local_envvar(
+    PYTHONPATH = file.path(gisBase, "etc", "python"),
+    GRASS_PYTHON = python,
+    .local_envir = env
+  )
+  gisBase
+}
+
+test_that("set_grass_resource_dirs sets the variables from RuntimePaths", {
+  gisBase <- local_fake_runtime_paths(c(
+    "def __init__(self, *, env, prefix, set_env_variables):",
+    "    env['GISBASE'] = prefix + '/from-runtime-paths'",
+    "    env['GRASS_PREFIX'] = prefix",
+    "    env['GRASS_ETCDIR'] = prefix + '/etc'"
+  ))
+  withr::local_envvar(
+    GISBASE = "unchanged",
+    GRASS_PREFIX = NA,
+    GRASS_ETCDIR = NA
+  )
+
+  expect_identical(
+    set_grass_resource_dirs(gisBase),
+    invisible(c(GRASS_PREFIX = gisBase, GRASS_ETCDIR = paste0(gisBase, "/etc")))
+  )
+  expect_identical(Sys.getenv("GRASS_PREFIX"), gisBase)
+  expect_identical(Sys.getenv("GRASS_ETCDIR"), paste0(gisBase, "/etc"))
+  # GISBASE keeps the value chosen by the user.
+  expect_identical(Sys.getenv("GISBASE"), "unchanged")
+})
+
+test_that("set_grass_resource_dirs warns when RuntimePaths fails", {
+  gisBase <- local_fake_runtime_paths(c(
+    "def __init__(self, **kwargs):",
+    "    raise RuntimeError('broken installation')"
+  ))
+
+  expect_warning(
+    result <- set_grass_resource_dirs(gisBase),
+    "broken installation"
+  )
+  expect_identical(result, character())
+})
