@@ -177,7 +177,6 @@ run <- nzchar(GRASS_INSTALLATION) &&
        file.exists(GRASS_INSTALLATION) &&
        file.info(GRASS_INSTALLATION)$isdir &&
        require(terra, quietly = TRUE)
-#> terra 1.9.50
 
 if (run) {
   # Get the terra example dataset
@@ -209,10 +208,10 @@ if (run) {
 #>    0%   3%   6%  10%  13%  16%  20%  23%  26%  30%  33%  36%  40%  43%  46%  50%  53%  56%  60%  63%  66%  70%  73%  76%  80%  83%  86%  90%  93%  96% 100%
 #> SpatRaster read into GRASS using r.in.gdal from file
 #>  +----------------------------------------------------------------------------+
-#>  | Map:      elev                           Date: Mon Nov  9 15:52:51 2026    |
-#>  | Mapset:   file209e3643765e               Login of Creator: runner          |
-#>  | Location: file209e48409473                                                 |
-#>  | DataBase: /tmp/grass7-runner-8345/Rtmp75ihZb                               |
+#>  | Map:      elev                           Date: Thu Dec 24 22:40:14 2026    |
+#>  | Mapset:   file218a4449438                Login of Creator: runner          |
+#>  | Location: file218a6a677e3                                                  |
+#>  | DataBase: /tmp/grass7-runner-8581/RtmpPeNXzL                               |
 #>  | Title:                                                                     |
 #>  | Timestamp: none                                                            |
 #>  |----------------------------------------------------------------------------|
@@ -262,21 +261,21 @@ if (run) {
 #> Exporting raster data to RRASTER format...
 #>    2%   5%   8%  11%  14%  17%  20%  23%  26%  30%  33%  36%  40%  43%  46%  50%  53%  56%  60%  63%  66%  70%  73%  76%  80%  83%  86%  90%  93%  96% 100%
 #> r.out.gdal complete. File
-#> </tmp/grass7-runner-8345/Rtmp75ihZb/file209e33838ae7.grd> created.
+#> </tmp/grass7-runner-8581/RtmpPeNXzL/file218a417cc2b8.grd> created.
 #> Checking GDAL data type and nodata value...
 #>    2%   5%   8%  11%  14%  17%  20%  23%  26%  30%  33%  36%  40%  43%  46%  50%  53%  56%  60%  63%  66%  70%  73%  76%  80%  83%  86%  90%  93%  96% 100%
 #> Using GDAL data type <Float32>
 #> Exporting raster data to RRASTER format...
 #>    2%   5%   8%  11%  14%  17%  20%  23%  26%  30%  33%  36%  40%  43%  46%  50%  53%  56%  60%  63%  66%  70%  73%  76%  80%  83%  86%  90%  93%  96% 100%
 #> r.out.gdal complete. File
-#> </tmp/grass7-runner-8345/Rtmp75ihZb/file209e45864e76.grd> created.
+#> </tmp/grass7-runner-8581/RtmpPeNXzL/file218a42cbd4e3.grd> created.
 #> Checking GDAL data type and nodata value...
 #>    2%   5%   8%  11%  14%  17%  20%  23%  26%  30%  33%  36%  40%  43%  46%  50%  53%  56%  60%  63%  66%  70%  73%  76%  80%  83%  86%  90%  93%  96% 100%
 #> Using GDAL data type <Float32>
 #> Exporting raster data to RRASTER format...
 #>    2%   5%   8%  11%  14%  17%  20%  23%  26%  30%  33%  36%  40%  43%  46%  50%  53%  56%  60%  63%  66%  70%  73%  76%  80%  83%  86%  90%  93%  96% 100%
 #> r.out.gdal complete. File
-#> </tmp/grass7-runner-8345/Rtmp75ihZb/file209e8e7741e.grd> created.
+#> </tmp/grass7-runner-8581/RtmpPeNXzL/file218a461af258.grd> created.
 
 
 # Restore the original GRASS session

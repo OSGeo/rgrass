@@ -54,8 +54,6 @@ On loading and attaching, **terra** displays its version:
 library("terra")
 ```
 
-    ## terra 1.9.50
-
 ``` r
 
 library("sf")

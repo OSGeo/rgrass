@@ -199,7 +199,7 @@ if (require("terra", quietly = TRUE)) {
 #> resolution  : 500, 500  (x, y)
 #> extent      : 120000, 935000, 10000, 320000  (xmin, xmax, ymin, ymax)
 #> coord. ref. : +proj=lcc +lat_0=33.75 +lon_0=-79 +lat_1=36.1666666666667 +lat_2=34.3333333333333 +x_0=609601.22 +y_0=0 +ellps=GRS80 +units=m +no_defs
-#> source      : file209e49706115.grd
+#> source      : file218a1092039f.grd
 #> categories  : label
 #> name        : label
 #> min value   :     0
@@ -302,7 +302,7 @@ if (require("sp", quietly = TRUE)) {
 
 #> SpatialGridDataFrame read into GRASS using r.in.bin
 #>  +----------------------------------------------------------------------------+
-#>  | Map:      sqdemSP                        Date: Mon Nov  9 15:52:56 2026    |
+#>  | Map:      sqdemSP                        Date: Thu Dec 24 22:40:18 2026    |
 #>  | Mapset:   RGRASS_EXAMPLES                Login of Creator: runner          |
 #>  | Location: nc_basic_spm_grass7                                              |
 #>  | DataBase: /tmp/grassdb                                                     |
@@ -325,16 +325,16 @@ if (require("sp", quietly = TRUE)) {
 #>  |                                                                            |
 #>  |   Comments:                                                                |
 #>  |    r.in.bin --overwrite --quiet -d input="/tmp/grassdb/nc_basic_spm_gra\   |
-#>  |    ss7/RGRASS_EXAMPLES/.tmp/runnervmlby3q/X158" output="sqdemSP" bytes=\   |
+#>  |    ss7/RGRASS_EXAMPLES/.tmp/runnervmqxpcs/X158" output="sqdemSP" bytes=\   |
 #>  |    8 header=0 bands=1 order="native" north=320000 south=10000 east=9350\   |
 #>  |    00 west=120000 rows=620 cols=1630 anull=6                               |
 #>  |                                                                            |
 #>  +----------------------------------------------------------------------------+
 #> 
 #>    user  system elapsed 
-#>   0.725   0.419   0.777 
+#>   0.862   0.452   0.875 
 #>    user  system elapsed 
-#>   0.616   0.699   0.603 
+#>   0.838   0.644   0.660 
 #> [1] "sqdemSP"   "elevation"
 #> [1] "sqdemSP_RGRASS_EXAMPLES" "elevation_PERMANENT"    
 #> 1 48
