@@ -193,3 +193,72 @@ setup_runtime_env_windows <- function(gisBase, addon_base = NULL, gv) {
 
   invisible(OSGEO4W_ROOT)
 }
+
+#' Set the GRASS resource directory environment variables
+#'
+#' GRASS 8.6 and later find their resource directories (for example
+#' `GRASS_ETCDIR` and `GRASS_COLORSDIR`) through environment variables and stop
+#' with "Incomplete GRASS session" when they are missing. The `grass` launcher
+#' sets them with `grass.app.runtime.RuntimePaths`, which knows the directory
+#' layout of each build, so the same class is used here with `gisBase` as the
+#' prefix. Versions without `RuntimePaths` do not need these variables and are
+#' skipped.
+#'
+#' @param gisBase Path to the GRASS installation.
+#'
+#' @returns A named character vector of the variables that were set,
+#'   invisibly.
+#' @keywords internal
+set_grass_resource_dirs <- function(gisBase) {
+  runtime_module <- file.path(
+    gisBase, "etc", "python", "grass", "app", "runtime.py"
+  )
+  if (!file.exists(runtime_module)) {
+    return(invisible(character()))
+  }
+
+  script <- tempfile("rgrass-runtime-paths-", fileext = ".py")
+  on.exit(unlink(script), add = TRUE)
+  writeLines(
+    c(
+      "import sys",
+      "from grass.app.runtime import RuntimePaths",
+      "env = {}",
+      "RuntimePaths(env=env, prefix=sys.argv[1], set_env_variables=True)",
+      "for name, value in env.items():",
+      "    print(f'{name}={value}')"
+    ),
+    script
+  )
+
+  output <- suppressWarnings(
+    system2(
+      Sys.getenv("GRASS_PYTHON"),
+      shQuote(c(script, gisBase)),
+      stdout = TRUE,
+      stderr = TRUE
+    )
+  )
+  status <- attr(output, "status")
+  if (!is.null(status) && status != 0L) {
+    warning(
+      "Could not get the GRASS resource directories from ",
+      "grass.app.runtime.RuntimePaths:\n",
+      paste(output, collapse = "\n"),
+      call. = FALSE
+    )
+    return(invisible(character()))
+  }
+
+  output <- output[grepl("^[A-Z_]+=", output)]
+  vars <- sub("^[A-Z_]+=", "", output)
+  names(vars) <- sub("=.*$", "", output)
+
+  # GISBASE is set from the `gisBase` argument, which the user chose.
+  vars <- vars[names(vars) != "GISBASE"]
+  if (length(vars) > 0L) {
+    do.call(Sys.setenv, as.list(vars))
+  }
+
+  invisible(vars)
+}

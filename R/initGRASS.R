@@ -313,6 +313,7 @@ initGRASS <- function(
   }
 
   set_grass_python(OSGEO4W_ROOT = OSGEO4W_ROOT)
+  set_grass_resource_dirs(gisBase)
 
   assign("GV", gv, envir = .GRASS_CACHE)
   write_wind(
