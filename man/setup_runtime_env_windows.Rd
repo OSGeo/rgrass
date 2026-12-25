@@ -17,6 +17,8 @@ setup_runtime_env_windows(gisBase, addon_base = NULL, gv)
 The value of \code{OSGEO4W_ROOT}, invisibly.
 }
 \description{
-Set Windows runtime environment variables for GRASS GIS
+When R was not started from an OSGeo4W shell but \code{gisBase} is inside an
+OSGeo4W or QGIS installation, the environment of that shell is set up
+first with \code{read_osgeo4w_env()} and \code{apply_osgeo4w_env()}.
 }
 \keyword{internal}
